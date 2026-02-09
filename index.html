@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Estinnes Cellar - Food & Wine Pairing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- GLOBAL HEADER -->
+    <header class="main-header">
+        <h1 class="brand-title" onclick="showPage('home')">The Estinnes Cellar</h1>
+        <div class="separator"></div>
+    </header>
+
+    <!-- HOME SECTION -->
+    <main id="home" class="page active">
+        <div class="hero-text">
+            <h2>The Art of Tasting</h2>
+            <p class="subtitle">Culture & Memorization</p>
+        </div>
+
+        <div class="selection-grid">
+            <!-- EDUCATION SECTION (FEATURED) -->
+            <div class="menu-card full-width featured">
+                <span class="card-num">Priority</span>
+                <h3>The Oenology Notebook</h3>
+                <p class="card-text">Discover the fundamental basics, wine types, and secrets of the best pairings before testing your knowledge.</p>
+                <button onclick="showPage('education')" class="btn-gold-large">Open the Notebook</button>
+            </div>
+
+            <!-- Game 1: Quiz -->
+            <div class="menu-card">
+                <span class="card-num">01. Questionnaire</span>
+                <h3>The Sommelier's Quiz</h3>
+                <p class="card-text">Test your theoretical knowledge with 10 questions. Learn with detailed explanations.</p>
+                <button onclick="startQuiz('en')" class="btn-gold">Start Quiz</button>
+            </div>
+
+            <!-- Game 2: The Intruder -->
+            <div class="menu-card">
+                <span class="card-num">02. Speed & Logic</span>
+                <h3>The Cellar Intruder</h3>
+                <p class="card-text">Identify the pairing error among the options. A challenge for wine experts.</p>
+                <button onclick="startOddOneOut('en')" class="btn-gold">Start Challenge</button>
+            </div>
+
+            <!-- Game 3: Memory -->
+            <div class="menu-card">
+                <span class="card-num">03. Concentration</span>
+                <h3>Vintage Memory</h3>
+                <p class="card-text">Match the visual pairs of food and wine according to your level.</p>
+                <div class="button-group">
+                    <button onclick="startMemory('easy')" class="btn-gold">Tasting</button>
+                    <button onclick="startMemory('hard')" class="btn-gold">Vintage</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- EDUCATION SECTION -->
+    <section id="education-page" class="page">
+        <button class="back-arrow" onclick="showPage('home')">← Back</button>
+        <div class="edu-container">
+            <h2 class="edu-title">The Oenology Notebook</h2>
+            <div class="edu-grid">
+                <div class="edu-item">
+                    <h4>Red Wines</h4>
+                    <p>Made from black grapes, they get their color and tannins from the skin. Ideal for red meats and flavorful dishes.</p>
+                    <div class="edu-example"><strong>Perfect Pairing:</strong> Prime Rib & Pauillac (Bordeaux)</div>
+                </div>
+                <div class="edu-item">
+                    <h4>White Wines</h4>
+                    <p>Fresh and acidic, made from white or black grapes pressed without the skins. Ideal for seafood.</p>
+                    <div class="edu-example"><strong>Perfect Pairing:</strong> Seafood & Muscadet on lees</div>
+                </div>
+                <div class="edu-item">
+                    <h4>Rosé Wines</h4>
+                    <p>A short maceration for a light color. Freshness and red fruit aromas, perfect for summer.</p>
+                    <div class="edu-example"><strong>Perfect Pairing:</strong> Provençal cuisine & Provence Rosé</div>
+                </div>
+                <div class="edu-item">
+                    <h4>Sparkling Wines</h4>
+                    <p>Bubbles (Champagne, Crémant). Their vivacity cleanses the palate and brings a festive touch.</p>
+                    <div class="edu-example"><strong>Perfect Pairing:</strong> Aperitif or Dessert & Champagne Brut</div>
+                </div>
+                <div class="edu-item">
+                    <h4>Sweet Wines</h4>
+                    <p>Rich in natural sugars, perfect for sweet-and-salty contrasts or ends of meals.</p>
+                    <div class="edu-example"><strong>Perfect Pairing:</strong> Foie gras or Blue Cheese & Sauternes</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GAME VIEW SECTION -->
+    <section id="game-view-page" class="page">
+        <button class="back-arrow" onclick="showPage('home')">← Back</button>
+        <div class="game-container" id="question-container">
+            <div id="game-progress" class="progress-label">Question 1</div>
+            <h3 id="game-main-text" class="question-text italic">Loading...</h3>
+            <div id="game-options" class="options-stack"></div>
+        </div>
+        
+        <div class="game-container hidden" id="feedback-container">
+            <div id="feedback-status" class="feedback-badge">Correct!</div>
+            <div id="feedback-explanation" class="feedback-box">
+                <p id="explanation-text"></p>
+            </div>
+            <button id="btn-next" class="btn-gold-large">Next Step →</button>
+        </div>
+    </section>
+
+    <!-- MEMORY SECTION -->
+    <section id="memory-page" class="page">
+        <button class="back-arrow" onclick="showPage('home')">← Back</button>
+        <div class="status-bar">
+            <span class="status-item">Moves: <span id="moves">0</span></span>
+            <h3 class="status-title">Memory</h3>
+            <span class="status-item">Pairs: <span id="matches">0</span></span>
+        </div>
+        <div id="memory-grid" class="memory-grid"></div>
+    </section>
+
+    <!-- FINISH MODAL -->
+    <div id="finish-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="finish-title">Congratulations</h2>
+            <p id="finish-desc"></p>
+            <button onclick="showPage('home')" class="btn-gold-large">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            en: [
+                { q: "Which wine with oysters?", a: ["Muscadet", "Saint-Emilion", "Sauternes"], r: 0, e: "Muscadet, with its saline and crisp notes, is the natural companion for oysters." },
+                { q: "Best pairing for duck confit?", a: ["Chablis", "Madiran", "Rosé"], r: 1, e: "Madiran's tannins perfectly balance the rich fat of duck confit." },
+                { q: "Ideal wine for Roquefort cheese?", a: ["Sauternes", "Beaujolais", "Cider"], r: 0, e: "The sweetness of Sauternes compensates for the strength and salt of the blue cheese." },
+                { q: "Which bottle for a Turbot fish?", a: ["Meursault", "Cahors", "Cornas"], r: 0, e: "Meursault (Chardonnay) provides the richness needed for this noble fish." },
+                { q: "Wine for an Apple Tarte Tatin?", a: ["Coteaux du Layon", "Red Bordeaux", "Champagne"], r: 0, e: "Sweet Chenin Blanc highlights the caramelization of the apples." },
+                { q: "With a Beef Bourguignon?", a: ["Pommard", "Pouilly-Fuissé", "Bandol"], r: 0, e: "A Red Burgundy like Pommard is the historical regional pairing." },
+                { q: "Fresh Goat Cheese?", a: ["Sancerre", "Gigondas", "Morgon"], r: 0, e: "The vivacity of Sancerre's Sauvignon Blanc cuts through the goat cheese creaminess." },
+                { q: "Dark Bitter Chocolate?", a: ["Banyuls", "Riesling", "Chardonnay"], r: 0, e: "Banyuls, a fortified wine, stands up to the bitterness of intense cocoa." },
+                { q: "Shrimp Curry?", a: ["Gewurztraminer", "Saint-Estephe", "Muscadet"], r: 0, e: "The exotic notes of Gewurztraminer respond well to curry spices." },
+                { q: "Roasted Lamb Leg?", a: ["Pauillac", "Champagne", "Sancerre White"], r: 0, e: "Pauillac provides the necessary structure for roasted lamb meat." }
+            ]
+        };
+
+        const oddOneData = {
+            en: [
+                { dish: "Seafood Platter", a: ["Muscadet", "Chablis", "Saint-Estephe"], r: 2, e: "Saint-Estephe is a tannic red that clashes with the delicate iodine of seafood." },
+                { dish: "Traditional Cassoulet", a: ["Madiran", "Minervois", "Sauternes"], r: 2, e: "Sauternes is far too sweet for a rustic and savory dish like cassoulet." },
+                { dish: "Sole Meunière", a: ["Meursault", "Cahors", "Pouilly-Fuissé"], r: 1, e: "Cahors is a powerful 'black wine', completely unsuited to the finesse of the sole." },
+                { dish: "Chocolate Cake", a: ["Banyuls", "Maury", "Chardonnay"], r: 2, e: "Dry Chardonnay would be acidic and flat against the richness of chocolate." },
+                { dish: "Roquefort Cheese", a: ["Sauternes", "Monbazillac", "Sancerre"], r: 2, e: "Dry Sancerre is too acidic for the creamy and salty character of blue cheese." }
+            ]
+        };
+
+        const allPairs = [
+            { d: "Oysters", w: "Muscadet", id: 1 }, { d: "Lamb", w: "Pauillac", id: 2 },
+            { d: "Salmon", w: "Chardonnay", id: 3 }, { d: "Roquefort", w: "Sauternes", id: 4 },
+            { d: "Comte", w: "Vin Jaune", id: 5 }, { d: "Goat Cheese", w: "Sancerre", id: 6 }
+        ];
+
+        let currentGameType = '';
+        let currentIdx = 0;
+        let score = 0;
+        let currentLang = 'en';
+        let flipped = [];
+        let matched = 0;
+        let moveCount = 0;
+        let lock = false;
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId === 'home' ? 'home' : pageId + '-page');
+            if(target) target.classList.add('active');
+            document.getElementById('finish-modal').classList.remove('active');
+            window.scrollTo(0, 0);
+        }
+
+        function startQuiz() {
+            currentGameType = 'quiz';
+            currentIdx = 0;
+            score = 0;
+            showPage('game-view');
+            renderGameStep();
+        }
+
+        function startOddOneOut() {
+            currentGameType = 'odd';
+            currentIdx = 0;
+            score = 0;
+            showPage('game-view');
+            renderGameStep();
+        }
+
+        function renderGameStep() {
+            const container = document.getElementById('question-container');
+            const feedback = document.getElementById('feedback-container');
+            container.classList.remove('hidden');
+            feedback.classList.add('hidden');
+
+            const dataSet = currentGameType === 'quiz' ? quizData[currentLang] : oddOneData[currentLang];
+            const data = dataSet[currentIdx];
+            
+            document.getElementById('game-progress').innerText = `Step ${currentIdx + 1} / ${dataSet.length}`;
+            document.getElementById('game-main-text').innerText = currentGameType === 'quiz' ? data.q : "Find the intruder for: " + data.dish;
+            
+            const options = document.getElementById('game-options');
+            options.innerHTML = '';
+            data.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(idx);
+                options.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(idx) {
+            const dataSet = currentGameType === 'quiz' ? quizData[currentLang] : oddOneData[currentLang];
+            const data = dataSet[currentIdx];
+            const isCorrect = idx === data.r;
+            if (isCorrect) score++;
+
+            document.getElementById('question-container').classList.add('hidden');
+            const fbContainer = document.getElementById('feedback-container');
+            fbContainer.classList.remove('hidden');
+            
+            const status = document.getElementById('feedback-status');
+            status.innerText = isCorrect ? "Well done!" : "Error";
+            status.style.background = isCorrect ? "#4A6E4E" : "#7A2E2E";
+            
+            document.getElementById('explanation-text').innerText = data.e;
+            
+            document.getElementById('btn-next').innerText = (currentIdx === dataSet.length - 1) ? "Finish" : "Next →";
+            
+            document.getElementById('btn-next').onclick = () => {
+                currentIdx++;
+                if (currentIdx < dataSet.length) renderGameStep();
+                else finishGame("Challenge Complete", `Score: ${score} / ${dataSet.length}`);
+            };
+        }
+
+        function startMemory(difficulty) {
+            moveCount = 0; matched = 0; flipped = []; lock = false;
+            document.getElementById('moves').innerText = "0";
+            document.getElementById('matches').innerText = "0";
+            const numPairs = difficulty === 'easy' ? 4 : 6;
+            const selected = allPairs.slice(0, numPairs);
+            let deck = [];
+            selected.forEach(p => {
+                deck.push({ t: p.d, type: 'FOOD', pid: p.id });
+                deck.push({ t: p.w, type: 'WINE', pid: p.id });
+            });
+            deck.sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            deck.forEach(card => {
+                const el = document.createElement('div');
+                el.className = 'memory-card';
+                el.dataset.pid = card.pid;
+                el.innerHTML = `<div class="card-inner"><div class="card-back"></div><div class="card-front"><span class="card-tag">${card.type}</span><span class="card-text-inner">${card.t}</span></div></div>`;
+                el.onclick = function() { flipCard(this, numPairs); };
+                grid.appendChild(el);
+            });
+            showPage('memory');
+        }
+
+        function flipCard(card, total) {
+            if (lock || card.classList.contains('flipped') || card.classList.contains('match')) return;
+            card.classList.add('flipped');
+            flipped.push(card);
+            if (flipped.length === 2) {
+                moveCount++;
+                document.getElementById('moves').innerText = moveCount;
+                lock = true;
+                if (flipped[0].dataset.pid === flipped[1].dataset.pid) {
+                    flipped.forEach(c => c.classList.add('match'));
+                    matched++;
+                    document.getElementById('matches').innerText = matched;
+                    flipped = [];
+                    lock = false;
+                    if (matched === total) finishGame("Excellent", `${moveCount} moves.`);
+                } else {
+                    setTimeout(() => {
+                        flipped.forEach(c => c.classList.remove('flipped'));
+                        flipped = [];
+                        lock = false;
+                    }, 1000);
+                }
+            }
+        }
+
+        function finishGame(title, desc) {
+            document.getElementById('finish-title').innerText = title;
+            document.getElementById('finish-desc').innerText = desc;
+            document.getElementById('finish-modal').classList.add('active');
+        }
+    </script>
+</body>
+</html>
